@@ -10,5 +10,5 @@ for s in "${SEG[@]}"; do read -r n a z <<<"$s"
 done
 if [[ -n "${NOJOIN:-}" ]]; then exit 0; fi
 : > "$OUT/list.txt"; for s in "${SEG[@]}"; do echo "file '$(cut -d' ' -f1 <<<"$s").mp4'" >> "$OUT/list.txt"; done
-ffmpeg -v error -y -f concat -safe 0 -i "$OUT/list.txt" -i assets/audio/score.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -movflags +faststart "$FINAL"
+ffmpeg -v error -y -f concat -safe 0 -i "$OUT/list.txt" -i assets/audio/score.wav -map 0:v -map 1:a -c:v copy -af volume=-0.6dB -c:a aac -b:a 256k -movflags +faststart "$FINAL"
 ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,duration -of compact "$FINAL"

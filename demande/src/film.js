@@ -88,16 +88,16 @@
   const thr = (i, a) => { const B = BAKED.throws[i], n = B.p.length / 2; if (B.hit && a >= B.hit) return [B.p[2 * n - 2], B.p[2 * n - 1]]; if (!B.hit) a = ((a % V.T) + V.T) % V.T; const f = a / B.dt, k = Math.min(n - 2, Math.floor(f)), q = cl(f - k); return [mix(B.p[2 * k], B.p[2 * k + 2], q), mix(B.p[2 * k + 1], B.p[2 * k + 3], q)]; };
   const mt = new T.Matrix4();
   function grav(t, solo) {
-    const s = S.grav, pop = solo ? u(t, 21, 21.7) : 1, endk = solo ? io(u(t, 30.95, 31.2)) : 0; s.earth.visible = !solo || (t >= 21.05 && t < 31); s.earth.position.set(0, GY, PZ); s.earth.scale.setScalar(V.R); s.earth.rotation.set(0.35, 0, 0.41); M.earth.uniforms.uSpin.value = 0.95 - (t - 21) * 0.13; M.earth.uniforms.uGrow.value = mix(-1.05, 0, out(pop)) - 1.1 * endk;
+    const s = S.grav, pop = solo ? u(t, 21, 21.7) : 1, endk = solo ? io(u(t, 30.62, 30.97)) : 0; s.earth.visible = !solo || (t >= 21.05 && t < 31); s.earth.position.set(0, GY, PZ); s.earth.scale.setScalar(V.R); s.earth.rotation.set(0.35, 0, 0.41); M.earth.uniforms.uSpin.value = 0.95 - (t - 21) * 0.13; M.earth.uniforms.uGrow.value = mix(-1.05, 0, out(pop)) - 1.1 * endk;
     let n = 0; const dot = (x, y, r) => { mt.makeScale(r, r, r).setPosition(x, y + GY, PZ); s.dots.setMatrixAt(n++, mt); };
     let whip = 0; V.throws.forEach((th, i) => { const a = t - th.t, b = s.balls[i], B = BAKED.throws[i], vis = a > 0 && (solo ? t < 31.0 : i === 2); on(b, vis); whip += a < 0 && a > -0.35 ? 0.5 * io2(u(a, -0.35, -0.08)) - 1.0 * inn(u(a, -0.08, 0)) : a >= 0 ? -0.5 * kick(a, 5) * Math.cos(a * 16) : 0; if (!vis) return;
-      const [x, y] = thr(i, a); let sq = B.hit && a > B.hit ? 1 - 0.4 * kick(a - B.hit, 14) * Math.cos((a - B.hit) * 34) : 1; b.position.set(x, y + GY, PZ); b.scale.set(0.24, 0.24, 0.24); b.rotation.z = -Math.atan2(x, y); b.scale.y *= sq; b.scale.x *= 2 - sq;
-      const lim = Math.min(a, B.hit || V.T); for (let k = 1; k * 0.0625 < lim; k++) { const [X, Y] = thr(i, k * 0.0625); dot(X, Y, 0.062 * u(a - k * 0.0625, 0, 0.1)); } });
+      const [x, y] = thr(i, a); let sq = B.hit && a > B.hit ? 1 - 0.4 * kick(a - B.hit, 14) * Math.cos((a - B.hit) * 34) : 1; b.position.set(x, y + GY, PZ); b.scale.set(0.24, 0.24, 0.24); b.rotation.z = -Math.atan2(x, y); b.scale.y *= sq; b.scale.x *= 2 - sq; if (i < 2) b.scale.multiplyScalar(1 - endk);
+      const lim = Math.min(a, B.hit || V.T); for (let k = 1; k * 0.0625 < lim; k++) { const [X, Y] = thr(i, k * 0.0625); dot(X, Y, 0.062 * (1 - endk) * u(a - k * 0.0625, 0, 0.1)); } });
     const a3 = t - V.throws[2].t;
     // au retour, le curseur se baisse
     const duck = a3 > 3.6 ? kick(Math.abs(((a3 + 0.4) % V.T) - 0.42), 9) : 0, up = solo ? back(u(t, 21.3, 21.6), 1.8) * (1 - endk) : 1; if (on(s.cur, (!solo || (t > 21.3 && t < 31.1)) && up > 0.01)) { const hh = (V.h - 0.1) * up * (1 - 0.55 * duck); s.cur.shape(0.34 + 0.12 * duck, hh, 0.34, 0.17, 0.17); const an = whip; s.cur.position.set(Math.sin(-an) * hh * 0.5, GY + V.R + Math.cos(an) * hh * 0.5 - 0.04, PZ); s.cur.rotation.set(0, 0, an); }
     s.dots.count = n; s.dots.instanceMatrix.needsUpdate = true; on(s.dots, n > 0);
-    [[21.75, 23.75], [23.9, 26.2], [26.6, 28.75], [28.9, 31]].forEach(([a, b], i) => stamp(s.cap[i], solo ? t : -1, a, b));
+    [[21.75, 23.75], [23.9, 26.2], [26.6, 28.75], [28.9, 30.75]].forEach(([a, b], i) => stamp(s.cap[i], solo ? t : -1, a, b));
   }
 
   // ---------- l'argent
@@ -199,7 +199,7 @@
       if (s > 0.1) { on(ca.g, true); cash(t, true); } }
 
     if (t >= 40.3 && t < 50) { // E : la musique
-      const s = t - m.song.send; flood(col.cash, col.song, 0, 0, s < 0 ? -1 : 6 + iris(m.song.send, 15)); if (t >= 40.5 && t < 41.5) { on(ca.g, true); cash(t, true); }
+      const s = t - m.song.send; flood(col.cash, col.song, 0, 0, s < 0 ? -1 : 21 * io2(u(s, 0, 0.42))); if (t >= 40.5 && t < 41.5) { on(ca.g, true); cash(t, true); }
       if (s < 0) { const k = u(t, 40.3, 40.5), q = t - 40.5; F = { w: SZ.song[0], h: SZ.song[1], d: 1, z: 13 * (1 - k * k) + press(m.song.send) + (q > 0 ? 0.5 * Math.abs(Math.sin(q * 16)) * Math.exp(-q * 9) : 0), key: "song", sc: 1 }; if (t > 40.5) cu = cursorAt(t, "song", 0, 0, 1 + F.z); }
       else { on(so.g, true); song(t, true); const k = back(u(s, 0, 0.27), 1.1); if (s < 0.27) { on(so.board, false); F = { w: mix(SZ.song[0], BW, k), h: mix(SZ.song[1], BH, k), d: mix(1, BD, cl(k)), r: mix(SZ.song[1] / 2, 1.05, cl(k)), f: mix(0.42, 0.24, cl(k)) }; } } }
 
